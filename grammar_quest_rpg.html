@@ -1,0 +1,1228 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #f0c040;
+    --gold-dark: #b8860b;
+    --crimson: #c0392b;
+    --emerald: #1a7a4a;
+    --sapphire: #1a4a7a;
+    --dark-bg: #0d0d1a;
+    --panel-bg: #12122a;
+    --panel-border: #2a2a5a;
+    --text-main: #e8e0cc;
+    --text-muted: #8a7a5a;
+    --hp-red: #e74c3c;
+    --hp-green: #2ecc71;
+    --xp-blue: #3498db;
+  }
+
+  body {
+    font-family: 'Crimson Text', serif;
+    background: var(--dark-bg);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  #app { display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* ─── SCREENS ─── */
+  .screen { display: none; flex-direction: column; min-height: 100vh; padding: 20px; }
+  .screen.active { display: flex; }
+
+  /* ─── CREATION SCREEN ─── */
+  #screen-create {
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at center, #1a1a3a 0%, #0d0d1a 70%);
+  }
+
+  .game-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(28px, 6vw, 52px);
+    font-weight: 900;
+    color: var(--gold);
+    text-shadow: 0 0 20px rgba(240,192,64,0.4);
+    text-align: center;
+    letter-spacing: 4px;
+    margin-bottom: 6px;
+  }
+  .game-subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    color: var(--text-muted);
+    text-align: center;
+    letter-spacing: 3px;
+    margin-bottom: 32px;
+  }
+
+  .creation-box {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 28px;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .section-label {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+
+  .name-input {
+    width: 100%;
+    background: #0a0a18;
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    color: var(--text-main);
+    font-family: 'Crimson Text', serif;
+    font-size: 18px;
+    padding: 10px 14px;
+    margin-bottom: 20px;
+    outline: none;
+  }
+  .name-input:focus { border-color: var(--gold); }
+
+  .class-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .class-card {
+    background: #0a0a18;
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+  }
+  .class-card:hover { border-color: var(--gold); }
+  .class-card.selected { border-color: var(--gold); background: #1a1a0a; }
+  .class-card .class-icon { font-size: 22px; margin-bottom: 4px; }
+  .class-card .class-name {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    color: var(--gold);
+    display: block;
+  }
+  .class-card .class-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .gender-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .gender-btn {
+    flex: 1;
+    background: #0a0a18;
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    color: var(--text-main);
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    padding: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .gender-btn:hover, .gender-btn.selected { border-color: var(--gold); color: var(--gold); }
+
+  .btn-primary {
+    width: 100%;
+    background: linear-gradient(135deg, #c09020, #f0c040, #c09020);
+    border: none;
+    border-radius: 8px;
+    color: #1a0a00;
+    font-family: 'Cinzel', serif;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 12px;
+    cursor: pointer;
+    letter-spacing: 2px;
+    transition: opacity 0.2s;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ─── GAME SCREEN ─── */
+  #screen-game {
+    flex-direction: column;
+    background: #0d0d1a;
+    padding: 0;
+  }
+
+  /* Top HUD */
+  .hud {
+    background: var(--panel-bg);
+    border-bottom: 1px solid var(--panel-border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .hud-name {
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    color: var(--gold);
+    min-width: 100px;
+  }
+
+  .bar-wrap { display: flex; flex-direction: column; gap: 3px; min-width: 100px; }
+  .bar-label { font-size: 11px; color: var(--text-muted); font-family: 'Cinzel', serif; }
+  .bar-track {
+    height: 8px;
+    background: #0a0a18;
+    border-radius: 4px;
+    border: 1px solid var(--panel-border);
+    overflow: hidden;
+    width: 100px;
+  }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.4s; }
+  .bar-hp { background: linear-gradient(90deg, var(--hp-red), #ff6b6b); }
+  .bar-xp { background: linear-gradient(90deg, var(--xp-blue), #74b9ff); }
+
+  .hud-level {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    color: var(--text-main);
+    margin-left: auto;
+  }
+
+  .hud-coins {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    color: var(--gold);
+  }
+
+  .hud-btn {
+    background: transparent;
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    color: var(--text-muted);
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    padding: 5px 10px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+  .hud-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* Main game area */
+  .game-main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    min-height: 0;
+  }
+
+  @media (max-width: 700px) {
+    .game-main { grid-template-columns: 1fr; }
+  }
+
+  /* Battle panel */
+  .battle-panel {
+    background: #08080f;
+    border-right: 1px solid var(--panel-border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+    min-height: 300px;
+  }
+
+  .level-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: #1a1a0a;
+    border: 1px solid var(--gold);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    color: var(--gold);
+  }
+
+  .enemy-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .enemy-name {
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    color: var(--crimson);
+    letter-spacing: 2px;
+  }
+
+  .enemy-hp-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .enemy-hp-track {
+    width: 120px;
+    height: 6px;
+    background: #1a0808;
+    border-radius: 3px;
+    border: 1px solid #3a1010;
+    overflow: hidden;
+  }
+  .enemy-hp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--hp-red), #ff6b6b);
+    border-radius: 3px;
+    transition: width 0.5s;
+  }
+
+  .enemy-sprite {
+    font-size: 72px;
+    line-height: 1;
+    filter: drop-shadow(0 0 12px rgba(200,50,50,0.4));
+    transition: transform 0.2s;
+    user-select: none;
+  }
+  .enemy-sprite.shake {
+    animation: shake 0.4s ease;
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-8px) rotate(-3deg); }
+    40% { transform: translateX(8px) rotate(3deg); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+
+  .player-sprite {
+    font-size: 48px;
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+  }
+
+  .combo-badge {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    color: var(--gold);
+    background: #1a1a0a;
+    border: 1px solid var(--gold-dark);
+    border-radius: 999px;
+    padding: 3px 12px;
+  }
+
+  .battle-log {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-style: italic;
+    text-align: center;
+    min-height: 20px;
+    max-width: 220px;
+  }
+
+  /* Question panel */
+  .question-panel {
+    background: var(--panel-bg);
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    gap: 14px;
+    overflow-y: auto;
+  }
+
+  .q-progress {
+    display: flex;
+    gap: 5px;
+  }
+  .q-pip {
+    width: 18px;
+    height: 4px;
+    border-radius: 2px;
+    background: #1a1a3a;
+    border: 1px solid var(--panel-border);
+    transition: background 0.3s;
+  }
+  .q-pip.done { background: var(--gold); border-color: var(--gold); }
+  .q-pip.current { background: var(--sapphire); border-color: var(--sapphire); }
+
+  .q-topic {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .q-text {
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--text-main);
+  }
+
+  .q-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .q-option {
+    background: #0a0a18;
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    color: var(--text-main);
+    font-family: 'Crimson Text', serif;
+    font-size: 15px;
+    padding: 10px 14px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+  }
+  .q-option:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+  .q-option.correct { border-color: var(--hp-green); color: var(--hp-green); background: #0a1a0a; }
+  .q-option.wrong { border-color: var(--crimson); color: var(--crimson); background: #1a0808; }
+  .q-option:disabled { cursor: default; opacity: 0.7; }
+
+  .q-feedback {
+    font-size: 14px;
+    min-height: 40px;
+    line-height: 1.5;
+    padding: 8px 12px;
+    border-radius: 8px;
+    display: none;
+  }
+  .q-feedback.correct { display: block; background: #0a1a0a; color: var(--hp-green); border: 1px solid #1a3a1a; }
+  .q-feedback.wrong { display: block; background: #1a0808; color: #ff8080; border: 1px solid #3a1010; }
+
+  .btn-next {
+    background: var(--emerald);
+    border: none;
+    border-radius: 8px;
+    color: #d0ffd0;
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    padding: 10px 20px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: opacity 0.2s;
+    display: none;
+  }
+  .btn-next:hover { opacity: 0.85; }
+
+  /* ─── INVENTORY OVERLAY ─── */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .overlay.open { display: flex; }
+
+  .inv-box {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 24px;
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .inv-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .inv-title {
+    font-family: 'Cinzel', serif;
+    font-size: 18px;
+    color: var(--gold);
+  }
+
+  .inv-close {
+    background: transparent;
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 4px 10px;
+  }
+  .inv-close:hover { color: var(--gold); border-color: var(--gold); }
+
+  .inv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 8px;
+  }
+
+  .inv-item {
+    background: #0a0a18;
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .inv-item:hover { border-color: var(--gold); }
+  .inv-item.equipped { border-color: var(--gold); background: #1a1a0a; }
+
+  .inv-item-icon { font-size: 28px; display: block; margin-bottom: 2px; }
+  .inv-item-name { font-size: 10px; color: var(--text-muted); line-height: 1.2; }
+  .inv-item-rarity {
+    font-size: 9px;
+    font-family: 'Cinzel', serif;
+    letter-spacing: 1px;
+  }
+  .rarity-common { color: #aaa; }
+  .rarity-uncommon { color: #4ec94e; }
+  .rarity-rare { color: #4e9eff; }
+  .rarity-epic { color: #bf7fff; }
+  .rarity-legendary { color: var(--gold); }
+
+  .inv-stats {
+    margin-top: 16px;
+    background: #0a0a18;
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 12px;
+  }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    font-size: 14px;
+    border-bottom: 1px solid #1a1a3a;
+  }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-label { color: var(--text-muted); }
+  .stat-val { color: var(--gold); font-family: 'Cinzel', serif; font-size: 13px; }
+
+  /* Victory overlay */
+  .victory-box {
+    background: var(--panel-bg);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    padding: 32px;
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+  }
+  .victory-title {
+    font-family: 'Cinzel', serif;
+    font-size: 28px;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+  .victory-sub { color: var(--text-muted); font-size: 14px; margin-bottom: 20px; }
+  .loot-showcase {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+  .loot-chip {
+    background: #0a0a18;
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* Damage floaties */
+  .floaty {
+    position: fixed;
+    font-family: 'Cinzel', serif;
+    font-size: 18px;
+    font-weight: 700;
+    pointer-events: none;
+    z-index: 200;
+    animation: floatUp 1s ease-out forwards;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(-60px); opacity: 0; }
+  }
+
+  /* Stars bg */
+  .stars-bg {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+    animation: twinkle 3s infinite alternate;
+  }
+  @keyframes twinkle {
+    0% { opacity: 0.1; }
+    100% { opacity: 0.7; }
+  }
+
+  #screen-game { position: relative; }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- STARS BG -->
+<div class="stars-bg" id="starsBg"></div>
+
+<!-- CREATION SCREEN -->
+<div id="screen-create" class="screen active">
+  <div class="game-title">⚔ GRAMMAR QUEST ⚔</div>
+  <div class="game-subtitle">A 50-LEVEL ADVENTURE OF LANGUAGE MASTERY</div>
+
+  <div class="creation-box">
+    <div class="section-label">Your Name</div>
+    <input class="name-input" id="heroName" placeholder="Enter your name…" maxlength="20" />
+
+    <div class="section-label">Choose Class</div>
+    <div class="class-grid" id="classGrid">
+      <div class="class-card selected" data-class="grammarian">
+        <div class="class-icon">⚔️</div>
+        <span class="class-name">Grammarian</span>
+        <div class="class-desc">High attack. Bonus dmg on perfect rounds.</div>
+      </div>
+      <div class="class-card" data-class="ranger">
+        <div class="class-icon">🏹</div>
+        <span class="class-name">Syntax Ranger</span>
+        <div class="class-desc">High accuracy. Double-strike on clause questions.</div>
+      </div>
+      <div class="class-card" data-class="mage">
+        <div class="class-icon">🔮</div>
+        <span class="class-name">Lexicon Mage</span>
+        <div class="class-desc">High power. Extra coins from vocab questions.</div>
+      </div>
+      <div class="class-card" data-class="guardian">
+        <div class="class-icon">🛡️</div>
+        <span class="class-name">Shielded Scribe</span>
+        <div class="class-desc">High defense. Reduced damage from wrong answers.</div>
+      </div>
+      <div class="class-card" data-class="engineer" style="grid-column: span 2;">
+        <div class="class-icon">⚙️</div>
+        <span class="class-name">Engineer of Expression</span>
+        <div class="class-desc">Balanced stats. All gear gives enhanced bonuses.</div>
+      </div>
+    </div>
+
+    <div class="section-label">Character</div>
+    <div class="gender-row">
+      <button class="gender-btn selected" data-gender="m">⚔ Male</button>
+      <button class="gender-btn" data-gender="f">✨ Female</button>
+    </div>
+
+    <button class="btn-primary" id="startBtn" onclick="startGame()">BEGIN QUEST</button>
+  </div>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="screen-game" class="screen">
+  <!-- HUD -->
+  <div class="hud">
+    <div class="hud-name" id="hudName">Hero</div>
+    <div class="bar-wrap">
+      <div class="bar-label">HP <span id="hpText">100/100</span></div>
+      <div class="bar-track"><div class="bar-fill bar-hp" id="hpBar" style="width:100%"></div></div>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar-label">XP <span id="xpText">0/100</span></div>
+      <div class="bar-track"><div class="bar-fill bar-xp" id="xpBar" style="width:0%"></div></div>
+    </div>
+    <div class="hud-coins">🪙 <span id="coinCount">0</span></div>
+    <div class="hud-level">LVL <span id="lvlDisplay">1</span></div>
+    <button class="hud-btn" onclick="openInventory()">⚔ GEAR</button>
+  </div>
+
+  <!-- Main area -->
+  <div class="game-main">
+    <!-- Battle -->
+    <div class="battle-panel" id="battlePanel">
+      <div class="level-badge">LEVEL <span id="levelBadge">1</span> — <span id="levelZone">Grasslands</span></div>
+
+      <div class="enemy-area">
+        <div class="enemy-name" id="enemyName">Giant Beetle</div>
+        <div class="enemy-hp-row">
+          <span id="enemyHpText">40/40</span>
+          <div class="enemy-hp-track"><div class="enemy-hp-fill" id="enemyHpBar" style="width:100%"></div></div>
+        </div>
+        <div class="enemy-sprite" id="enemySprite">🪲</div>
+      </div>
+
+      <div class="combo-badge">⚡ Combo: <span id="comboCount">0</span></div>
+      <div class="battle-log" id="battleLog">Answer questions to fight!</div>
+
+      <div class="player-sprite" id="playerSprite">🧙</div>
+    </div>
+
+    <!-- Question -->
+    <div class="question-panel" id="questionPanel">
+      <div class="q-progress" id="qProgress"></div>
+      <div class="q-topic" id="qTopic">Parts of Speech</div>
+      <div class="q-text" id="qText">Loading question…</div>
+      <div class="q-options" id="qOptions"></div>
+      <div class="q-feedback" id="qFeedback"></div>
+      <button class="btn-next" id="btnNext" onclick="nextQuestion()">NEXT →</button>
+    </div>
+  </div>
+</div>
+
+<!-- INVENTORY OVERLAY -->
+<div class="overlay" id="invOverlay">
+  <div class="inv-box">
+    <div class="inv-header">
+      <div class="inv-title">⚔ Your Gear</div>
+      <button class="inv-close" onclick="closeInventory()">✕ Close</button>
+    </div>
+    <div class="inv-stats" id="invStats"></div>
+    <div style="margin: 12px 0 8px; font-family: 'Cinzel', serif; font-size: 11px; color: var(--text-muted); letter-spacing: 2px;">COLLECTED ITEMS</div>
+    <div class="inv-grid" id="invGrid"></div>
+  </div>
+</div>
+
+<!-- VICTORY OVERLAY -->
+<div class="overlay" id="victoryOverlay">
+  <div class="victory-box">
+    <div class="victory-title" id="victoryTitle">VICTORY!</div>
+    <div class="victory-sub" id="victorySub">You defeated the beetle!</div>
+    <div class="loot-showcase" id="lootShowcase"></div>
+    <button class="btn-primary" onclick="nextLevel()">NEXT LEVEL →</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════
+
+const CLASSES = {
+  grammarian: { icon:'⚔️', atk:8, def:5, acc:6, spd:5, lck:5 },
+  ranger:     { icon:'🏹', atk:5, def:4, acc:9, spd:7, lck:6 },
+  mage:       { icon:'🔮', atk:9, def:3, acc:6, spd:6, lck:7 },
+  guardian:   { icon:'🛡️', atk:4, def:10, acc:5, spd:4, lck:5 },
+  engineer:   { icon:'⚙️', atk:6, def:6, acc:6, spd:6, lck:8 },
+};
+
+const ENEMIES = [
+  {name:'Giant Beetle',   sprite:'🪲', hp:40,  zone:'Grasslands',   levels:[1,5]},
+  {name:'Fire Ant',       sprite:'🐜', hp:50,  zone:'Ant Colony',   levels:[6,10]},
+  {name:'Hornet Scout',   sprite:'🐝', hp:70,  zone:'Hive Border',  levels:[11,20]},
+  {name:'Cave Spider',    sprite:'🕷️', hp:90,  zone:'Dark Caves',   levels:[21,30]},
+  {name:'Armored Wasp',   sprite:'🦂', hp:120, zone:'Wasp Fortress',levels:[31,40]},
+  {name:'Brood Queen',    sprite:'👁️', hp:180, zone:'Queen\'s Lair',levels:[41,50]},
+];
+
+const ITEMS = [
+  // Common
+  {id:'leather_helm',  name:'Leather Helm',    icon:'🪖', rarity:'common',    stat:'def', val:3},
+  {id:'wooden_sword',  name:'Wooden Sword',     icon:'🗡️', rarity:'common',    stat:'atk', val:3},
+  {id:'cloth_robe',    name:'Cloth Robe',       icon:'👘', rarity:'common',    stat:'def', val:2},
+  {id:'iron_boots',    name:'Iron Boots',       icon:'👢', rarity:'common',    stat:'spd', val:2},
+  {id:'lucky_charm',   name:'Lucky Charm',      icon:'🍀', rarity:'common',    stat:'lck', val:3},
+  // Uncommon
+  {id:'chain_mail',    name:'Chain Mail',       icon:'🛡️', rarity:'uncommon',  stat:'def', val:6},
+  {id:'silver_bow',    name:'Silver Bow',       icon:'🏹', rarity:'uncommon',  stat:'acc', val:5},
+  {id:'scroll_power',  name:'Scroll of Power',  icon:'📜', rarity:'uncommon',  stat:'atk', val:5},
+  {id:'speed_ring',    name:'Ring of Speed',    icon:'💍', rarity:'uncommon',  stat:'spd', val:4},
+  {id:'quartz_gem',    name:'Quartz Gem',       icon:'💎', rarity:'uncommon',  stat:'lck', val:5},
+  // Rare
+  {id:'dragon_helm',   name:'Dragon Helm',      icon:'🐲', rarity:'rare',      stat:'def', val:10},
+  {id:'runic_blade',   name:'Runic Blade',      icon:'⚔️', rarity:'rare',      stat:'atk', val:10},
+  {id:'frost_staff',   name:'Frost Staff',      icon:'❄️', rarity:'rare',      stat:'atk', val:9},
+  {id:'eagle_eye',     name:'Eagle Eye Scope',  icon:'🔭', rarity:'rare',      stat:'acc', val:9},
+  {id:'thunder_cloak', name:'Thunder Cloak',    icon:'⚡', rarity:'rare',      stat:'spd', val:8},
+  // Epic
+  {id:'phoenix_crown', name:'Phoenix Crown',    icon:'👑', rarity:'epic',      stat:'atk', val:16},
+  {id:'void_armor',    name:'Void Armor',       icon:'🌑', rarity:'epic',      stat:'def', val:16},
+  {id:'starlight_bow', name:'Starlight Bow',    icon:'🌟', rarity:'epic',      stat:'acc', val:14},
+  {id:'time_ring',     name:'Ring of Ages',     icon:'⌛', rarity:'epic',      stat:'spd', val:12},
+  {id:'witch_amulet',  name:'Witch\'s Amulet',  icon:'🔮', rarity:'epic',      stat:'lck', val:14},
+  // Legendary
+  {id:'solar_helm',    name:'Solar Helm',       icon:'☀️', rarity:'legendary', stat:'atk', val:25},
+  {id:'moon_blade',    name:'Moonblade',         icon:'🌙', rarity:'legendary', stat:'atk', val:28},
+  {id:'titan_shield',  name:'Titan Shield',     icon:'🛡️', rarity:'legendary', stat:'def', val:28},
+  {id:'cosmos_staff',  name:'Cosmos Staff',     icon:'🌌', rarity:'legendary', stat:'atk', val:30},
+  {id:'destiny_ring',  name:'Ring of Destiny',  icon:'💫', rarity:'legendary', stat:'lck', val:25},
+];
+
+const QUESTIONS = [
+  // Level 1-2: Nouns & Verbs basics
+  {level:1, topic:'Nouns', q:'Which word is a noun in this sentence: "The cat sat on the mat."', opts:['cat','sat','on','the'], ans:0, exp:'A noun names a person, place, thing, or idea. "Cat" is the thing being discussed.'},
+  {level:1, topic:'Verbs', q:'Which word is the verb in: "The dog runs fast."', opts:['dog','runs','fast','the'], ans:1, exp:'"Runs" is the action word — it tells what the dog does. Verbs show action or state of being.'},
+  {level:1, topic:'Nouns', q:'"Happiness is a warm puppy." — Which word is an abstract noun?', opts:['warm','puppy','happiness','is'], ans:2, exp:'"Happiness" is an abstract noun — it names an idea or feeling you cannot physically touch.'},
+  {level:1, topic:'Pronouns', q:'Which word is a pronoun in: "She gave him the book."', opts:['gave','book','she','the'], ans:2, exp:'"She" is a pronoun — it replaces a noun (a specific person\'s name).'},
+  {level:1, topic:'Adjectives', q:'Identify the adjective: "The tall building blocked the sun."', opts:['building','blocked','tall','sun'], ans:2, exp:'"Tall" is an adjective — it describes the noun "building."'},
+  {level:2, topic:'Adverbs', q:'Which word is an adverb in: "She sings beautifully."', opts:['She','sings','beautifully','the'], ans:2, exp:'"Beautifully" is an adverb — it modifies the verb "sings" and answers HOW she sings.'},
+  {level:2, topic:'Prepositions', q:'Choose the preposition: "The book is on the shelf."', opts:['book','is','on','shelf'], ans:2, exp:'"On" is a preposition — it shows the relationship between "book" and "shelf."'},
+  {level:2, topic:'Subject', q:'What is the subject of: "The old wizard cast a spell."', opts:['spell','cast','wizard','old'], ans:2, exp:'The subject is who or what the sentence is about. "The old wizard" — wizard is the main noun doing the casting.'},
+  {level:2, topic:'Predicate', q:'Which part is the predicate in: "Maria runs every morning."', opts:['Maria','runs every morning','every','morning'], ans:1, exp:'The predicate tells what the subject does. "Runs every morning" tells what Maria does.'},
+  {level:2, topic:'Parts of Speech', q:'In "The fierce dragon breathed fire," which is the object?', opts:['dragon','breathed','fierce','fire'], ans:3, exp:'"Fire" is the direct object — it receives the action of the verb "breathed."'},
+  // Level 3-5
+  {level:3, topic:'Sentence Types', q:'What type is this sentence? "Wow, that was incredible!"', opts:['declarative','interrogative','exclamatory','imperative'], ans:2, exp:'Exclamatory sentences express strong feeling and end with an exclamation point.'},
+  {level:3, topic:'Verbs', q:'Choose the correct verb: "Either the cats or the dog ___ in the yard."', opts:['are','is','were','been'], ans:1, exp:'When "or" joins subjects, the verb agrees with the closer subject. "Dog" is singular, so use "is."'},
+  {level:3, topic:'Nouns', q:'Which sentence uses a proper noun?', opts:['She loves cats.','Paris is lovely in spring.','He ran quickly.','The dog barked.'], ans:1, exp:'"Paris" is a proper noun — it names a specific place and is capitalized.'},
+  {level:4, topic:'Adjectives', q:'What is the comparative form of "good"?', opts:['gooder','more good','better','goodest'], ans:2, exp:'"Better" is the irregular comparative of "good." You cannot say "more good" or "gooder."'},
+  {level:4, topic:'Conjunctions', q:'Which is a coordinating conjunction?', opts:['because','although','for','while'], ans:2, exp:'"For" is one of the seven coordinating conjunctions (FANBOYS: For, And, Nor, But, Or, Yet, So).'},
+  {level:5, topic:'Compound Sentences', q:'Which sentence is compound?', opts:['She ran fast.','I was tired, but I finished the race.','Because it rained, we stayed inside.','The tall man left.'], ans:1, exp:'A compound sentence joins two independent clauses with a coordinating conjunction. "I was tired" and "I finished the race" are both complete thoughts joined by "but."'},
+  {level:5, topic:'Direct Object', q:'Identify the direct object: "Marco painted the fence."', opts:['Marco','painted','the','fence'], ans:3, exp:'"Fence" is the direct object — it receives the action of "painted." Who painted what? The fence.'},
+  {level:5, topic:'Indirect Object', q:'Find the indirect object: "She gave her brother a gift."', opts:['She','gave','brother','gift'], ans:2, exp:'"Brother" is the indirect object — he is the one to whom the gift was given. The direct object is "gift."'},
+  // Level 6-10
+  {level:6, topic:'Clauses', q:'Which sentence has a subordinate clause?', opts:['She ran.','The cat slept.','Although it rained, we played.','He ate dinner.'], ans:2, exp:'"Although it rained" is a subordinate (dependent) clause — it cannot stand alone as a complete sentence.'},
+  {level:6, topic:'Run-ons', q:'Which is a run-on sentence?', opts:['I love pizza.','She ran quickly.','He is tall and strong.','It was raining we stayed home.'], ans:3, exp:'"It was raining we stayed home" joins two independent clauses without proper punctuation or a conjunction.'},
+  {level:7, topic:'Fragments', q:'Which is a sentence fragment?', opts:['She laughed.','Because the storm came.','He runs daily.','They won the game.'], ans:1, exp:'"Because the storm came" is a fragment — it starts with a subordinating conjunction and cannot stand alone.'},
+  {level:7, topic:'Verb Tense', q:'Which sentence uses the correct past tense?', opts:['She runned away.','He goed to school.','They walked home.','We bringed food.'], ans:2, exp:'"Walked" is the correct simple past of "walk." The others use incorrect irregular verb forms.'},
+  {level:8, topic:'Subject-Verb Agreement', q:'Choose the correct form: "The team ___ playing well."', opts:['are','were','is','have'], ans:2, exp:'"Team" is a collective noun treated as singular in American English, so it takes "is."'},
+  {level:9, topic:'Pronouns', q:'Choose the correct pronoun: "Between you and ___, the secret is safe."', opts:['I','me','my','mine'], ans:1, exp:'After a preposition like "between," use the object pronoun "me," not the subject pronoun "I."'},
+  {level:10, topic:'Complex Sentences', q:'What does a complex sentence contain?', opts:['Two independent clauses','One independent + one dependent clause','Only a subject','Three verbs'], ans:1, exp:'A complex sentence has one independent clause and at least one dependent (subordinate) clause joined by a subordinating conjunction.'},
+  // Level 11-20
+  {level:11, topic:'Subordinating Conjunctions', q:'Which word is a subordinating conjunction?', opts:['and','but','because','yet'], ans:2, exp:'"Because" introduces a dependent clause. And, but, yet are coordinating conjunctions.'},
+  {level:12, topic:'Phrases', q:'Identify the prepositional phrase: "The keys are on the kitchen table."', opts:['The keys are','on the kitchen table','are on','kitchen table'], ans:1, exp:'"On the kitchen table" is a prepositional phrase — it begins with the preposition "on" and ends with the object "table."'},
+  {level:13, topic:'Misplaced Modifiers', q:'What is wrong with: "Running quickly, the bus was missed."', opts:['No error','The bus can\'t run quickly — misplaced modifier','Too many adjectives','Wrong verb tense'], ans:1, exp:'"Running quickly" appears to modify "bus," but the bus isn\'t running — the person is. This is a dangling modifier.'},
+  {level:14, topic:'Pronoun Agreement', q:'Choose the correct pronoun: "Each student must bring ___ own pencil."', opts:['their','our','his or her','its'], ans:2, exp:'"Each student" is singular, so use singular "his or her." (Note: "their" is increasingly accepted but "his or her" is the traditional 6th-grade answer.)'},
+  {level:15, topic:'Verb Tense', q:'Which sentence has an inconsistent tense shift?', opts:['She ran and fell.','He studies and will eat.','I cooked dinner.','They sang loudly.'], ans:1, exp:'"Studies" is present tense but "will eat" is future tense — inconsistent in the same sentence without reason.'},
+  {level:16, topic:'Compound-Complex', q:'A compound-complex sentence has:', opts:['One clause only','Two dependent clauses','Two independent + at least one dependent clause','One independent clause'], ans:2, exp:'A compound-complex sentence combines the features of both compound and complex sentences.'},
+  {level:17, topic:'Infinitive Phrases', q:'Identify the infinitive phrase: "She wants to become a doctor."', opts:['She wants','wants to become','to become a doctor','a doctor'], ans:2, exp:'"To become a doctor" is an infinitive phrase — it starts with "to" followed by a base verb.'},
+  {level:18, topic:'Participial Phrases', q:'Find the participial phrase: "Exhausted from the race, Marcus sat down."', opts:['Marcus sat down','Exhausted from the race','sat down','the race'], ans:1, exp:'"Exhausted from the race" is a participial phrase — it modifies the noun "Marcus."'},
+  {level:19, topic:'Appositive Phrases', q:'What is the appositive in: "My brother, a skilled chef, won the competition."', opts:['My brother','won the competition','a skilled chef','the competition'], ans:2, exp:'"A skilled chef" is an appositive — it renames or identifies "my brother."'},
+  {level:20, topic:'Sentence Purpose', q:'What type is: "Please close the door."', opts:['declarative','interrogative','imperative','exclamatory'], ans:2, exp:'Imperative sentences give commands or make requests. The subject "you" is implied.'},
+  // Level 21-30
+  {level:21, topic:'Independent Clauses', q:'Which is an independent clause?', opts:['When she arrived','Because of the rain','The music played softly','Although he tried'], ans:2, exp:'"The music played softly" has a subject ("music") and a complete predicate and can stand alone as a sentence.'},
+  {level:22, topic:'Dependent Clauses', q:'A dependent clause cannot:', opts:['have a subject','have a verb','stand alone as a sentence','begin with a conjunction'], ans:2, exp:'Dependent clauses have a subject and verb but cannot stand alone — they depend on an independent clause for meaning.'},
+  {level:23, topic:'Subordinating Conjunctions', q:'Which introduces a time relationship?', opts:['although','because','when','unless'], ans:2, exp:'"When" introduces a time-based subordinate clause, showing when an action occurs.'},
+  {level:24, topic:'Run-ons', q:'What is the best correction for: "I love grammar it is fascinating"?', opts:['I love grammar, it is fascinating.','I love grammar; it is fascinating.','I love grammar it is, fascinating.','I love: grammar it is fascinating.'], ans:1, exp:'A semicolon correctly joins two closely related independent clauses without a conjunction.'},
+  {level:25, topic:'Complex Sentences', q:'Combine these into a complex sentence: "It was cold. She wore her coat."', opts:['It was cold, she wore her coat.','Because it was cold, she wore her coat.','It was cold and she wore her coat.','It was cold; she wore her coat.'], ans:1, exp:'Using "because" creates a complex sentence — the dependent clause explains the reason for wearing the coat.'},
+  {level:26, topic:'Relative Clauses', q:'What kind of clause is "who won the trophy" in: "The athlete who won the trophy is my friend."', opts:['independent','noun clause','adverb clause','adjective clause'], ans:3, exp:'"Who won the trophy" is a relative (adjective) clause — it modifies the noun "athlete."'},
+  {level:27, topic:'Relative Pronouns', q:'Which is a relative pronoun?', opts:['because','although','who','when'], ans:2, exp:'"Who" is a relative pronoun — it introduces a relative clause and refers to a person.'},
+  {level:28, topic:'Phrase vs Clause', q:'What makes a clause different from a phrase?', opts:['A clause has a verb','A clause is longer','A clause has a subject and verb','A clause uses punctuation'], ans:2, exp:'A clause must have both a subject and a verb. A phrase lacks one or both.'},
+  {level:29, topic:'Correcting Fragments', q:'Fix this fragment: "The boy in the red jacket."', opts:['The boy in the red jacket was running.','Boy the red jacket.','In the red jacket, the boy.','Red jacket the boy wore.'], ans:0, exp:'Adding "was running" gives the fragment a predicate, making it a complete sentence.'},
+  {level:30, topic:'Sentence Types Review', q:'How many independent clauses does a compound sentence have?', opts:['None','One','Two or more','Depends on the verb'], ans:2, exp:'A compound sentence joins two or more independent clauses with coordinating conjunctions or semicolons.'},
+  // Level 31-40
+  {level:31, topic:'Phrases', q:'Which is a participial phrase?', opts:['to run quickly','the blue house','singing in the rain','because she left'], ans:2, exp:'"Singing in the rain" is a participial phrase — it acts as an adjective and begins with a present participle.'},
+  {level:32, topic:'Agreement', q:'Choose the correct form: "Neither the players nor the coach ___ ready."', opts:['are','is','were','have been'], ans:1, exp:'When subjects are connected by "neither…nor," the verb agrees with the closer subject. "Coach" is singular, so use "is."'},
+  {level:33, topic:'Pronoun-Antecedent', q:'Fix the error: "Everyone must hand in their test." — The error is:', opts:['No error — "their" is now widely accepted','Everyone is plural','Test should be plural','Hand in is wrong'], ans:0, exp:'While traditionally "his or her" was required, "their" with singular indefinite pronouns is now widely accepted, including in many 6th-grade standards.'},
+  {level:34, topic:'Verb Tense', q:'Which verb tense shows ongoing past action?', opts:['simple past','past perfect','past progressive','present perfect'], ans:2, exp:'Past progressive (was/were + -ing) shows an action that was ongoing at a point in the past: "She was reading."'},
+  {level:35, topic:'Subject-Verb Agreement', q:'"The number of errors ___ decreasing." — Choose the verb.', opts:['are','were','is','have'], ans:2, exp:'"The number" is always treated as singular — use "is." (Contrast: "A number of errors are.")'},
+  {level:36, topic:'Prepositional Phrases', q:'What role can a prepositional phrase play?', opts:['Subject of a sentence','Both adjective and adverb','Main verb','Conjunction'], ans:1, exp:'Prepositional phrases can modify nouns (adjective function) or verbs/adjectives/adverbs (adverb function).'},
+  {level:37, topic:'Infinitive Phrases', q:'Is the infinitive a noun or adjective here: "Her goal is to win the championship."', opts:['adjective','adverb','noun','neither'], ans:2, exp:'"To win the championship" acts as a noun — it is the predicate nominative (tells us what the goal IS).'},
+  {level:38, topic:'Tense Shifts', q:'Which sentence has an incorrect tense shift?', opts:['He ran and then ate.','She studied hard and will pass.','They sang and danced.','I walked in and sat down.'], ans:1, exp:'"Studied" (past) shifting to "will pass" (future) is inconsistent without a logical reason.'},
+  {level:39, topic:'Misplaced Modifiers', q:'Fix: "She almost drove her children to school every day."', opts:['She drove her children to school almost every day.','Almost she drove her children.','Her children almost drove to school.','No fix needed.'], ans:0, exp:'"Almost" modifies "every day" (not "drove"), so it should be placed next to what it modifies.'},
+  {level:40, topic:'Pronoun Case', q:'"The award was given to Pablo and ___." — Choose the pronoun.', opts:['I','he','me','they'], ans:2, exp:'After a preposition ("to"), use the object pronoun "me," not the subject pronoun "I."'},
+  // Level 41-50 (mastery)
+  {level:41, topic:'Compound-Complex', q:'Identify the compound-complex sentence:', opts:['She ran fast.','I left, but she stayed because it was raining.','When I arrived, she left.','He laughed.'], ans:1, exp:'"I left" and "she stayed" are two independent clauses (compound); "because it was raining" is a dependent clause (complex) — together they form a compound-complex sentence.'},
+  {level:42, topic:'Dangling Modifiers', q:'"Having finished the test, the classroom became noisy." — The error is:', opts:['No error','The classroom didn\'t finish the test — dangling modifier','Finished is wrong tense','Too many nouns'], ans:1, exp:'"Having finished the test" dangles — it seems to modify "classroom," but classrooms don\'t take tests. The students did.'},
+  {level:43, topic:'Sentence Purpose', q:'Which sentence is interrogative?', opts:['Stop running!','The wind howled.','Where are you going?','Please sit down.'], ans:2, exp:'Interrogative sentences ask questions and end with a question mark.'},
+  {level:44, topic:'Multi-step Analysis', q:'In "Although he practiced daily, he lost the competition," the dependent clause is:', opts:['he lost the competition','he practiced daily','Although he practiced daily','the competition'], ans:2, exp:'"Although he practiced daily" is the dependent clause — "although" is the subordinating conjunction, and this clause cannot stand alone.'},
+  {level:45, topic:'Phrase Functions', q:'In "Running was her favorite exercise," what is "Running"?', opts:['participle','infinitive','gerund (noun)','adjective'], ans:2, exp:'"Running" is a gerund here — it acts as a noun (the subject of the sentence). Gerunds are -ing forms used as nouns.'},
+  {level:46, topic:'Complex Analysis', q:'Which sentence has an adverb clause?', opts:['The car in the driveway is new.','She left before the storm arrived.','The man who called is her uncle.','His goal, to win, is clear.'], ans:1, exp:'"Before the storm arrived" is an adverb clause — it modifies the verb "left" and tells WHEN she left.'},
+  {level:47, topic:'Parallel Structure', q:'Which sentence uses correct parallel structure?', opts:['She likes to swim, hiking, and run.','She likes swimming, hiking, and running.','She likes to swim, hike, and running.','She likes swim, hike, run.'], ans:1, exp:'Parallel structure means using the same grammatical form for items in a series. "Swimming, hiking, and running" are all gerunds.'},
+  {level:48, topic:'Active vs Passive', q:'Convert to active voice: "The trophy was won by the team."', opts:['The team won the trophy.','Won by the team, the trophy.','The trophy won the team.','Was the trophy won?'], ans:0, exp:'Active voice: subject performs the action. "The team" (subject) + "won" (verb) + "the trophy" (object).'},
+  {level:49, topic:'Sentence Analysis', q:'How many clauses in: "When she arrives, we will eat, and you can rest."', opts:['One','Two','Three','Four'], ans:2, exp:'"When she arrives" (dependent), "we will eat" (independent), "you can rest" (independent) — three clauses total.'},
+  {level:50, topic:'MASTERY', q:'"The student who studies diligently, but also rests well, succeeds." — What type of sentence?', opts:['Simple','Compound','Complex','Compound-complex'], ans:2, exp:'This is a complex sentence: one independent clause ("The student...succeeds") with a relative clause ("who studies diligently, but also rests well") embedded within it.'},
+];
+
+// Fill remaining questions for each level
+function getQuestionsForLevel(lvl) {
+  let pool = QUESTIONS.filter(q => q.level === lvl);
+  if (pool.length < 10) {
+    // Borrow from nearby levels
+    let extra = QUESTIONS.filter(q => Math.abs(q.level - lvl) <= 3 && q.level !== lvl);
+    while (pool.length < 10 && extra.length > 0) {
+      let idx = Math.floor(Math.random() * extra.length);
+      pool.push(extra.splice(idx, 1)[0]);
+    }
+  }
+  // Shuffle and take 10
+  for (let i = pool.length - 1; i > 0; i--) {
+    let j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, 10);
+}
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+
+let G = {
+  name: 'Hero',
+  cls: 'grammarian',
+  gender: 'm',
+  level: 1,
+  hp: 100,
+  maxHp: 100,
+  xp: 0,
+  xpNext: 100,
+  coins: 0,
+  combo: 0,
+  stats: { atk:6, def:5, acc:6, spd:5, lck:5 },
+  inventory: [],
+  equipped: [],
+  enemyHp: 40,
+  enemyMaxHp: 40,
+  questions: [],
+  qIndex: 0,
+  answered: false,
+  levelComplete: false,
+};
+
+// ═══════════════════════════════════════════
+// STARS
+// ═══════════════════════════════════════════
+function buildStars() {
+  const bg = document.getElementById('starsBg');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2 + 1;
+    s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*3}s;`;
+    bg.appendChild(s);
+  }
+}
+buildStars();
+
+// ═══════════════════════════════════════════
+// CHARACTER CREATION
+// ═══════════════════════════════════════════
+document.querySelectorAll('.class-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.class-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    G.cls = card.dataset.cls;
+  });
+});
+
+document.querySelectorAll('.gender-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.gender-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    G.gender = btn.dataset.gender;
+  });
+});
+
+function startGame() {
+  G.name = document.getElementById('heroName').value.trim() || 'Hero';
+  const cs = CLASSES[G.cls];
+  G.stats = { atk: cs.atk, def: cs.def, acc: cs.acc, spd: cs.spd, lck: cs.lck };
+  G.maxHp = 80 + G.stats.def * 4;
+  G.hp = G.maxHp;
+
+  document.getElementById('screen-create').classList.remove('active');
+  document.getElementById('screen-game').classList.add('active');
+
+  const sprites = {grammarian:'🧙', ranger:'🏹', mage:'🔮', guardian:'🛡️', engineer:'⚙️'};
+  const fsprites = {grammarian:'🧝', ranger:'🏹', mage:'🧙‍♀️', guardian:'🛡️', engineer:'⚙️'};
+  document.getElementById('playerSprite').textContent = (G.gender === 'f' ? fsprites : sprites)[G.cls] || '🧙';
+
+  loadLevel(1);
+}
+
+// ═══════════════════════════════════════════
+// LEVEL LOADING
+// ═══════════════════════════════════════════
+function getEnemy(lvl) {
+  for (const e of ENEMIES) {
+    if (lvl >= e.levels[0] && lvl <= e.levels[1]) return e;
+  }
+  return ENEMIES[ENEMIES.length - 1];
+}
+
+function loadLevel(lvl) {
+  G.level = lvl;
+  G.levelComplete = false;
+  const enemy = getEnemy(lvl);
+  G.enemyMaxHp = enemy.hp + lvl * 6;
+  G.enemyHp = G.enemyMaxHp;
+  G.questions = getQuestionsForLevel(lvl);
+  G.qIndex = 0;
+  G.answered = false;
+  G.combo = 0;
+
+  document.getElementById('hudName').textContent = G.name + ' (' + G.cls.charAt(0).toUpperCase() + G.cls.slice(1) + ')';
+  document.getElementById('levelBadge').textContent = lvl;
+  document.getElementById('levelZone').textContent = enemy.zone;
+  document.getElementById('enemyName').textContent = enemy.name;
+  document.getElementById('enemySprite').textContent = enemy.sprite;
+  document.getElementById('lvlDisplay').textContent = lvl;
+
+  updateHUD();
+  buildProgress();
+  showQuestion();
+}
+
+function buildProgress() {
+  const prog = document.getElementById('qProgress');
+  prog.innerHTML = '';
+  for (let i = 0; i < 10; i++) {
+    const pip = document.createElement('div');
+    pip.className = 'q-pip' + (i < G.qIndex ? ' done' : i === G.qIndex ? ' current' : '');
+    prog.appendChild(pip);
+  }
+}
+
+// ═══════════════════════════════════════════
+// QUESTION DISPLAY
+// ═══════════════════════════════════════════
+function showQuestion() {
+  if (G.qIndex >= G.questions.length) {
+    victoryScreen();
+    return;
+  }
+  const q = G.questions[G.qIndex];
+  G.answered = false;
+
+  document.getElementById('qTopic').textContent = q.topic;
+  document.getElementById('qText').textContent = q.q;
+
+  const opts = document.getElementById('qOptions');
+  opts.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'q-option';
+    btn.textContent = opt;
+    btn.onclick = () => selectAnswer(i, q);
+    opts.appendChild(btn);
+  });
+
+  const fb = document.getElementById('qFeedback');
+  fb.className = 'q-feedback';
+  fb.style.display = 'none';
+  document.getElementById('btnNext').style.display = 'none';
+  document.getElementById('battleLog').textContent = 'Answer questions to fight!';
+  buildProgress();
+}
+
+function selectAnswer(chosen, q) {
+  if (G.answered) return;
+  G.answered = true;
+
+  const opts = document.querySelectorAll('.q-option');
+  opts.forEach(o => o.disabled = true);
+
+  const correct = chosen === q.ans;
+  opts[q.ans].classList.add('correct');
+  if (!correct) opts[chosen].classList.add('wrong');
+
+  const fb = document.getElementById('qFeedback');
+  fb.textContent = (correct ? '✓ Correct! ' : '✗ Incorrect. ') + q.exp;
+  fb.className = 'q-feedback ' + (correct ? 'correct' : 'wrong');
+  fb.style.display = 'block';
+
+  if (correct) {
+    G.combo++;
+    const dmg = Math.max(5, G.stats.atk + G.combo * 2 + Math.floor(Math.random() * 5));
+    G.enemyHp = Math.max(0, G.enemyHp - dmg);
+    G.coins += 5 + G.level;
+    G.xp += 10 + G.level;
+    document.getElementById('battleLog').textContent = 'Critical hit! Dealt ' + dmg + ' damage!';
+    shakeEnemy();
+    spawnFloaty('-' + dmg + ' HP', '#ff6b6b');
+    spawnFloaty('+' + (5 + G.level) + '🪙', '#f0c040', 30);
+  } else {
+    G.combo = 0;
+    const reduction = G.cls === 'guardian' ? 0.5 : 1;
+    const dmg = Math.max(2, Math.floor((8 + Math.random() * 8 - G.stats.def * 0.5) * reduction));
+    G.hp = Math.max(0, G.hp - dmg);
+    document.getElementById('battleLog').textContent = 'Wrong! Took ' + dmg + ' damage!';
+    spawnFloaty('-' + dmg + ' HP', '#ff4444', -30);
+  }
+
+  document.getElementById('comboCount').textContent = G.combo;
+  updateHUD();
+  document.getElementById('btnNext').style.display = 'block';
+
+  if (G.hp <= 0) {
+    setTimeout(() => { document.getElementById('battleLog').textContent = 'You fell... Try again!'; G.hp = G.maxHp; updateHUD(); }, 800);
+  }
+}
+
+function nextQuestion() {
+  G.qIndex++;
+  showQuestion();
+}
+
+// ═══════════════════════════════════════════
+// HUD UPDATE
+// ═══════════════════════════════════════════
+function updateHUD() {
+  document.getElementById('hpText').textContent = G.hp + '/' + G.maxHp;
+  document.getElementById('hpBar').style.width = Math.max(0, (G.hp / G.maxHp * 100)) + '%';
+  G.xpNext = G.level * 100;
+  document.getElementById('xpText').textContent = G.xp + '/' + G.xpNext;
+  document.getElementById('xpBar').style.width = Math.min(100, (G.xp / G.xpNext * 100)) + '%';
+  document.getElementById('coinCount').textContent = G.coins;
+  document.getElementById('enemyHpText').textContent = G.enemyHp + '/' + G.enemyMaxHp;
+  document.getElementById('enemyHpBar').style.width = Math.max(0, (G.enemyHp / G.enemyMaxHp * 100)) + '%';
+}
+
+// ═══════════════════════════════════════════
+// VICTORY
+// ═══════════════════════════════════════════
+function victoryScreen() {
+  const loot = rollLoot();
+  loot.forEach(item => {
+    if (!G.inventory.find(i => i.id === item.id)) G.inventory.push(item);
+  });
+  document.getElementById('victoryTitle').textContent = 'LEVEL ' + G.level + ' CLEARED!';
+  document.getElementById('victorySub').textContent = 'You defeated the ' + getEnemy(G.level).name + '!';
+
+  const showcase = document.getElementById('lootShowcase');
+  showcase.innerHTML = '';
+  loot.forEach(item => {
+    const chip = document.createElement('div');
+    chip.className = 'loot-chip';
+    chip.innerHTML = item.icon + ' <span class="rarity-' + item.rarity + '">' + item.name + '</span>';
+    showcase.appendChild(chip);
+  });
+
+  document.getElementById('victoryOverlay').classList.add('open');
+}
+
+function rollLoot() {
+  const rarityByLevel = G.level <= 10 ? ['common','common','uncommon'] :
+    G.level <= 20 ? ['common','uncommon','uncommon','rare'] :
+    G.level <= 30 ? ['uncommon','rare','rare'] :
+    G.level <= 40 ? ['rare','epic'] : ['epic','legendary'];
+
+  const count = 1 + (G.combo >= 5 ? 1 : 0) + (Math.random() < G.stats.lck / 30 ? 1 : 0);
+  const result = [];
+  for (let i = 0; i < count; i++) {
+    const rarity = rarityByLevel[Math.floor(Math.random() * rarityByLevel.length)];
+    const pool = ITEMS.filter(it => it.rarity === rarity);
+    if (pool.length) result.push(pool[Math.floor(Math.random() * pool.length)]);
+  }
+  return result;
+}
+
+function nextLevel() {
+  document.getElementById('victoryOverlay').classList.remove('open');
+  if (G.level >= 50) {
+    alert('🎉 Congratulations! You have mastered all 50 levels of Grammar Quest!');
+    return;
+  }
+  loadLevel(G.level + 1);
+}
+
+// ═══════════════════════════════════════════
+// INVENTORY
+// ═══════════════════════════════════════════
+function openInventory() {
+  const grid = document.getElementById('invGrid');
+  grid.innerHTML = '';
+  if (G.inventory.length === 0) {
+    grid.innerHTML = '<div style="color:var(--text-muted);font-size:14px;grid-column:span 4;padding:12px;">No items yet. Correct answers earn gear!</div>';
+  } else {
+    G.inventory.forEach(item => {
+      const el = document.createElement('div');
+      el.className = 'inv-item' + (G.equipped.includes(item.id) ? ' equipped' : '');
+      el.innerHTML = `<span class="inv-item-icon">${item.icon}</span><span class="inv-item-name">${item.name}</span><span class="inv-item-rarity rarity-${item.rarity}">${item.rarity}</span>`;
+      el.onclick = () => toggleEquip(item, el);
+      grid.appendChild(el);
+    });
+  }
+
+  const statsEl = document.getElementById('invStats');
+  statsEl.innerHTML = ['atk','def','acc','spd','lck'].map(s =>
+    `<div class="stat-row"><span class="stat-label">${s.toUpperCase()}</span><span class="stat-val">${computeStat(s)}</span></div>`
+  ).join('');
+
+  document.getElementById('invOverlay').classList.add('open');
+}
+
+function computeStat(stat) {
+  let base = G.stats[stat] || 5;
+  G.equipped.forEach(id => {
+    const item = ITEMS.find(i => i.id === id);
+    if (item && item.stat === stat) {
+      let bonus = item.val;
+      if (G.cls === 'engineer') bonus = Math.round(bonus * 1.2);
+      base += bonus;
+    }
+  });
+  return base;
+}
+
+function toggleEquip(item, el) {
+  const idx = G.equipped.indexOf(item.id);
+  if (idx >= 0) { G.equipped.splice(idx, 1); el.classList.remove('equipped'); }
+  else { G.equipped.push(item.id); el.classList.add('equipped'); }
+  const statsEl = document.getElementById('invStats');
+  statsEl.innerHTML = ['atk','def','acc','spd','lck'].map(s =>
+    `<div class="stat-row"><span class="stat-label">${s.toUpperCase()}</span><span class="stat-val">${computeStat(s)}</span></div>`
+  ).join('');
+}
+
+function closeInventory() {
+  document.getElementById('invOverlay').classList.remove('open');
+}
+
+// ═══════════════════════════════════════════
+// EFFECTS
+// ═══════════════════════════════════════════
+function shakeEnemy() {
+  const el = document.getElementById('enemySprite');
+  el.classList.remove('shake');
+  void el.offsetWidth;
+  el.classList.add('shake');
+}
+
+function spawnFloaty(text, color, offsetX = 0) {
+  const el = document.createElement('div');
+  el.className = 'floaty';
+  el.textContent = text;
+  el.style.color = color;
+  const panel = document.getElementById('battlePanel');
+  const r = panel.getBoundingClientRect();
+  el.style.left = (r.left + r.width / 2 + offsetX) + 'px';
+  el.style.top = (r.top + r.height / 2) + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1000);
+}
+</script>
+</body>
+</html>
